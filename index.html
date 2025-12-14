@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>DataMentor AI – Your Personal Data Coach</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at top left, #1d4ed8 0, #020617 50%, #020617 100%);
+            --panel-bg: rgba(15, 23, 42, 0.96);
+            --panel-border: rgba(148, 163, 184, 0.45);
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --accent-strong: rgba(99, 102, 241, 0.7);
+            --danger: #fb7185;
+            --success: #22c55e;
+            --warn: #facc15;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --text-soft: #6b7280;
+            --radius-lg: 1.5rem;
+            --radius-md: 1rem;
+            --radius-pill: 999px;
+            --shadow-deep: 0 30px 70px rgba(0, 0, 0, 0.9);
+            --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.7);
+            --transition-fast: 160ms ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+        }
+
+        /* LAYOUT */
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            width: 100%;
+            max-width: 1440px;
+            margin: 18px auto;
+            border-radius: 1.8rem;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            box-shadow: var(--shadow-deep);
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(3, 7, 18, 0.98));
+        }
+
+        @media (max-width: 960px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+                margin: 12px;
+            }
+        }
+
+        .sidebar {
+            background: radial-gradient(circle at 0 0, rgba(79, 70, 229, 0.35), transparent 55%),
+                rgba(15, 23, 42, 0.98);
+            border-right: 1px solid rgba(31, 41, 55, 0.95);
+            padding: 18px 16px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        @media (max-width: 960px) {
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+            }
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            max-height: calc(100vh - 36px);
+        }
+
+        @media (max-width: 960px) {
+            .main {
+                max-height: none;
+            }
+        }
+
+        .main-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px 18px;
+        }
+
+        @media (max-width: 640px) {
+            .main-scroll {
+                padding: 12px 14px 16px;
+            }
+        }
+
+        /* SIDEBAR CONTENT */
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 16px;
+            background: conic-gradient(from 210deg,
+                    #4f46e5,
+                    #22c55e,
+                    #06b6d4,
+                    #f97316,
+                    #ec4899,
+                    #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 18px 40px rgba(79, 70, 229, 0.7);
+        }
+
+        .brand-logo-inner {
+            width: 74%;
+            height: 74%;
+            border-radius: 13px;
+            background: radial-gradient(circle at 20% 0, #f9fafb 0, #e5e7eb 25%, #111827 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--text-soft);
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-soft);
+            margin-bottom: 6px;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-btn {
+            border-radius: 0.9rem;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.96);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 7px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: background var(--transition-fast), border-color var(--transition-fast),
+                color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .nav-btn-main {
+            border-radius: 999px;
+            border-color: rgba(129, 140, 248, 0.95);
+            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            color: #f9fafb;
+            box-shadow: 0 16px 38px rgba(37, 99, 235, 0.9);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent);
+            color: #e5e7eb;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .nav-btn-main:hover {
+            box-shadow: 0 20px 50px rgba(37, 99, 235, 1);
+        }
+
+        .nav-label {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            text-align: left;
+        }
+
+        .nav-label-main {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-label-sub {
+            font-size: 10px;
+            color: var(--text-soft);
+        }
+
+        .nav-step {
+            font-size: 11px;
+            color: var(--text-soft);
+        }
+
+        .nav-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .nav-dot-muted {
+            background: rgba(148, 163, 184, 0.8);
+            box-shadow: none;
+        }
+
+        .sidebar-pill {
+            border-radius: 999px;
+            padding: 6px 8px;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.96);
+            font-size: 11px;
+            color: var(--text-soft);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.9);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 10px;
+            color: var(--text-soft);
+            border-top: 1px solid rgba(31, 41, 55, 0.95);
+            padding-top: 10px;
+        }
+
+        .user-chip {
+            border-radius: 999px;
+            padding: 6px 11px;
+            border: 1px solid rgba(55, 65, 81, 0.9);
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.92), #020617);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #f472b6 0, #4f46e5 45%, #0ea5e9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #f9fafb;
+            border: 1px solid rgba(248, 250, 252, 0.8);
+        }
+
+        .user-name {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        /* MAIN HEADER / HERO */
+
+        .main-header {
+            padding: 14px 20px 8px;
+            border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+            background: linear-gradient(to right,
+                    rgba(15, 23, 42, 0.96),
+                    rgba(15, 23, 42, 0.9),
+                    rgba(15, 23, 42, 0.96));
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        @media (max-width: 640px) {
+            .main-header {
+                padding-inline: 14px;
+            }
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: rgba(15, 23, 42, 0.94);
+            font-size: 11px;
+            color: var(--text-soft);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .hero-title {
+            margin: 8px 0 3px;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .hero-subtitle {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 640px;
+        }
+
+        .step-strip {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .step-pill {
+            border-radius: 999px;
+            padding: 3px 8px;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.96);
+            color: var(--text-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-pill strong {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        .step-bullet {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.9);
+        }
+
+        /* SECTIONS + CARDS */
+
+        .section {
+            margin-bottom: 16px;
+        }
+
+        .section-label-inline {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-soft);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-label-inline span.step-number {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #e5e7eb;
+            background: rgba(15, 23, 42, 0.96);
+        }
+
+        .card {
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--panel-border);
+            background: var(--panel-bg);
+            box-shadow: var(--shadow-soft);
+            padding: 12px 14px 11px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .card-subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .card-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: rgba(15, 23, 42, 0.98);
+            color: var(--text-soft);
+            white-space: nowrap;
+        }
+
+        /* UPLOAD AREA */
+
+        .upload-area {
+            margin-top: 6px;
+            border-radius: var(--radius-md);
+            border: 1px dashed rgba(75, 85, 99, 0.95);
+            background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.2), transparent 55%),
+                rgba(15, 23, 42, 0.98);
+            padding: 11px 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .upload-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .upload-input {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(55, 65, 81, 0.9);
+            background: rgba(15, 23, 42, 0.98);
+            font-size: 11px;
+            color: var(--text-main);
+        }
+
+        .upload-label {
+            font-size: 11px;
+            color: var(--text-soft);
+        }
+
+        .pill-btn {
+            border-radius: 999px;
+            padding: 6px 11px;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.98);
+            font-size: 11px;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background var(--transition-fast), border-color var(--transition-fast),
+                color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .pill-btn:hover {
+            background: rgba(15, 23, 42, 1);
+            color: #e5e7eb;
+            border-color: var(--accent);
+            transform: translateY(-0.5px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+        }
+
+        .pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.9);
+        }
+
+        .pill-dot.green {
+            background: var(--success);
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-soft);
+            margin-top: 6px;
+        }
+
+        .meta-pill {
+            border-radius: 999px;
+            padding: 4px 9px;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.98);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.9);
+        }
+
+        .dot.good {
+            background: var(--success);
+        }
+
+        /* SUMMARY GRID */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 8px;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .summary-box {
+            border-radius: 0.9rem;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.98);
+            padding: 7px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .summary-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-soft);
+        }
+
+        .summary-value {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .summary-chip {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .section-sub-label {
+            font-size: 11px;
+            color: var(--text-soft);
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+
+        /* TABLES */
+
+        .table-wrap {
+            margin-top: 4px;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.98);
+            overflow: auto;
+            max-height: 240px;
+            font-size: 11px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 420px;
+        }
+
+        th,
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: rgba(15, 23, 42, 0.98);
+            font-size: 11px;
+            color: var(--text-soft);
+            z-index: 1;
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(15, 23, 42, 0.96);
+        }
+
+        tr:hover td {
+            background: rgba(30, 64, 175, 0.25);
+        }
+
+        .pill-mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(75, 85, 99, 0.95);
+            background: rgba(15, 23, 42, 0.98);
+            font-size: 10px;
+            color: var(--text-soft);
+        }
+
+        .pill-mini.type-num {
+            border-color: rgba(34, 197, 94, 0.7);
+            background: rgba(22, 163, 74, 0.15);
+            color: #bbf7d0;
+        }
+
+        .pill-mini.type-cat {
+            border-color: rgba(59, 130, 246, 0.7);
+            background: rgba(37, 99, 235, 0.18);
+            color: #bfdbfe;
+        }
+
+        .pill-mini.type-date {
+            border-color: rgba(14, 165, 233, 0.7);
+            background: rgba(8, 47, 73, 0.9);
+            color: #e0f2fe;
+        }
+
+        .pill-mini.type-text {
+            border-color: rgba(156, 163, 175, 0.85);
+        }
+
+        .highlight-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            border: 1px solid rgba(248, 113, 113, 0.7);
+            background: rgba(127, 29, 29, 0.95);
+            color: #fee2e2;
+        }
+
+        .highlight-badge.warn {
+            border-color: rgba(234, 179, 8, 0.7);
+            background: rgba(161, 98, 7, 0.95);
+            color: #fef9c3;
+        }
+
+        .highlight-badge.good {
+            border-color: rgba(34, 197, 94, 0.7);
+            background: rgba(22, 163, 74, 0.95);
+            color: #ecfdf5;
+        }
+
+        .preview-note {
+            font-size: 10px;
+            color: var(--text-soft);
+            margin-top: 4px;
+        }
+
+        /* MENTOR + ISSUES */
+
+        .mentor-note {
+            margin-top: 4px;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+            background: radial-gradient(circle at 0 0, rgba(99, 102, 241, 0.35), transparent 55%),
+                rgba(15, 23, 42, 0.98);
+            padding: 9px 9px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .mentor-note-title {
+            font-size: 11px;
+            font-weight: 500;
+            color: #e5e7eb;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mentor-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 30% 0, #fbbf24 0, #4f46e5 45%, #0ea5e9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #111827;
+            border: 1px solid rgba(249, 250, 251, 0.8);
+        }
+
+        .list {
+            margin: 4px 0 0;
+            padding-left: 18px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .list li+li {
+            margin-top: 2px;
+        }
+
+        .empty-state {
+            margin-top: 6px;
+            border-radius: 0.9rem;
+            border: 1px dashed rgba(75, 85, 99, 0.95);
+            padding: 9px 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: rgba(15, 23, 42, 0.98);
+        }
+
+        /* CODE CARD */
+
+        .code-tabs {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 11px;
+            flex-wrap: wrap;
+        }
+
+        .code-tab-btn {
+            border-radius: 999px;
+            padding: 4px 9px;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: rgba(15, 23, 42, 0.98);
+            color: var(--text-soft);
+            cursor: pointer;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background var(--transition-fast), color var(--transition-fast),
+                border-color var(--transition-fast), transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+        }
+
+        .code-tab-btn.active {
+            border-color: rgba(129, 140, 248, 0.95);
+            background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+            color: #f9fafb;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.75);
+            transform: translateY(-0.5px);
+        }
+
+        .code-block {
+            margin-top: 6px;
+            border-radius: 0.9rem;
+            border: 1px solid rgba(55, 65, 81, 0.95);
+            background: #020617;
+            padding: 8px 9px;
+            font-family: "JetBrains Mono", "Menlo", "Consolas", monospace;
+            font-size: 11px;
+            color: #e5e7eb;
+            overflow: auto;
+            max-height: 260px;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre;
+        }
+
+        .code-hint {
+            font-size: 10px;
+            color: var(--text-soft);
+            margin-top: 4px;
+        }
+
+        /* FOOTER */
+
+        .main-footer {
+            border-top: 1px solid rgba(31, 41, 55, 0.95);
+            padding: 8px 16px;
+            font-size: 10px;
+            color: var(--text-soft);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        @media (max-width: 640px) {
+            .main-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .badge-inline {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: rgba(15, 23, 42, 0.98);
+            font-size: 10px;
+            color: var(--text-soft);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">
+                    <div class="brand-logo-inner">DM</div>
+                </div>
+                <div>
+                    <div class="brand-title">DataMentor AI</div>
+                    <div class="brand-subtitle">Turn messy CSVs into guided next steps.</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-section-title">Problem & target user</div>
+                <div class="sidebar-pill">
+                    <div class="sidebar-pill-dot"></div>
+                    <div>
+                        <div style="font-size: 11px;">Students & early-career analysts get stuck on “what do I do next?”
+                        </div>
+                        <div style="font-size: 10px;">
+                            This prototype acts like a mentor sitting beside them: summarizing the dataset,
+                            flagging issues, and suggesting next steps with code.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-section-title">Sections</div>
+                <div class="sidebar-nav">
+                    <button class="nav-btn nav-btn-main" data-target="#section-upload">
+                        <div class="nav-label">
+                            <span class="nav-label-main">Upload & setup</span>
+                            <span class="nav-label-sub">Pick a CSV or use sample data</span>
+                        </div>
+                        <div class="nav-dot"></div>
+                    </button>
+
+                    <button class="nav-btn" data-target="#section-overview">
+                        <div class="nav-label">
+                            <span class="nav-label-main">Overview & column profile</span>
+                            <span class="nav-label-sub">Rows, columns, missingness, and types</span>
+                        </div>
+                        <span class="nav-step">Step 2</span>
+                    </button>
+
+                    <button class="nav-btn" data-target="#section-preview">
+                        <div class="nav-label">
+                            <span class="nav-label-main">Data preview</span>
+                            <span class="nav-label-sub">First rows to sanity check</span>
+                        </div>
+                        <span class="nav-step">Step 3</span>
+                    </button>
+
+                    <button class="nav-btn" data-target="#section-mentor">
+                        <div class="nav-label">
+                            <span class="nav-label-main">Mentor suggestions</span>
+                            <span class="nav-label-sub">Guided next steps based on issues</span>
+                        </div>
+                        <span class="nav-step">Step 4</span>
+                    </button>
+
+                    <button class="nav-btn" data-target="#section-code">
+                        <div class="nav-label">
+                            <span class="nav-label-main">Code snippets</span>
+                            <span class="nav-label-sub">Copy-pasteable pandas flow</span>
+                        </div>
+                        <span class="nav-step">Step 5</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="sidebar-section-title">You</div>
+                <div class="user-chip">
+                    <div class="user-avatar">K</div>
+                    <div>
+                        <span class="user-name">Hi, Kay</span><br />
+                        <span>Think of this as your “data cleaning copilot” demo for recruiters.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div style="margin-bottom: 4px;">
+                    <span class="badge-inline">
+                        <span>⚙️</span>
+                        <span>Browser-only · No backend or login</span>
+                    </span>
+                </div>
+                <div>
+                    In a real v2, you would send the profile + issues to an LLM (OpenAI / Bedrock) to
+                    generate deeper explanations and project-specific cleaning plans.
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="main">
+            <header class="main-header">
+                <div class="hero-eyebrow">
+                    <span class="hero-dot"></span>
+                    <span>For grad students, RAs, and early-career data professionals</span>
+                </div>
+                <h1 class="hero-title">Your personal data mentor for messy, real-world datasets.</h1>
+                <p class="hero-subtitle">
+                    Upload a CSV and get instant summaries, data quality checks, and practical pandas
+                    snippets so you don’t have to guess your next step.
+                </p>
+                <div class="step-strip">
+                    <div class="step-pill">
+                        <span class="step-bullet"></span>
+                        <span><strong>1.</strong> Upload data</span>
+                    </div>
+                    <div class="step-pill">
+                        <span class="step-bullet"></span>
+                        <span><strong>2.</strong> Understand shape & quality</span>
+                    </div>
+                    <div class="step-pill">
+                        <span class="step-bullet"></span>
+                        <span><strong>3.</strong> Read mentor suggestions</span>
+                    </div>
+                    <div class="step-pill">
+                        <span class="step-bullet"></span>
+                        <span><strong>4.</strong> Copy code & iterate</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="main-scroll">
+                <!-- SECTION 1: UPLOAD -->
+                <section class="section" id="section-upload">
+                    <div class="section-label-inline">
+                        <span class="step-number">1</span>
+                        <span>Upload & setup</span>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Upload your dataset</h2>
+                                <p class="card-subtitle">
+                                    Start with a CSV from homework, research, or a side project. Everything stays
+                                    in your browser.
+                                </p>
+                            </div>
+                            <div class="card-tag">CSV only · Local analysis</div>
+                        </div>
+
+                        <div class="upload-area">
+                            <div class="upload-label">Choose a file or use a sample</div>
+                            <div class="upload-row">
+                                <input id="file-input" type="file" accept=".csv,text/csv" class="upload-input" />
+                                <button class="pill-btn" id="use-sample-btn">
+                                    <span class="pill-dot green"></span>
+                                    <span>Use sample student dataset</span>
+                                </button>
+                            </div>
+                            <div style="font-size: 11px;">
+                                This prototype supports “friendly” CSVs (comma-separated, no commas inside cells).
+                                That’s enough to demonstrate the idea.
+                            </div>
+                        </div>
+
+                        <div class="meta-row" id="file-meta" style="display: none;">
+                            <div class="meta-pill">
+                                <span class="dot good"></span>
+                                <span id="file-name-label"></span>
+                            </div>
+                            <div class="meta-pill">
+                                <span class="dot"></span>
+                                <span id="file-size-label"></span>
+                            </div>
+                            <div class="meta-pill">
+                                <span class="dot"></span>
+                                <span id="load-time-label"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: OVERVIEW -->
+                <section class="section" id="section-overview">
+                    <div class="section-label-inline">
+                        <span class="step-number">2</span>
+                        <span>Overview & column profile</span>
+                    </div>
+                    <div class="card" id="summary-card" style="display: none;">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">High-level dataset summary</h2>
+                                <p class="card-subtitle">
+                                    Think of this as a friendlier <code style="font-size: 10px;">df.info()</code> plus
+                                    a mini profile report.
+                                </p>
+                            </div>
+                            <div class="card-tag">Shape · Missingness · Types</div>
+                        </div>
+
+                        <div class="summary-grid">
+                            <div class="summary-box">
+                                <div class="summary-label">Rows</div>
+                                <div class="summary-value" id="summary-rows">–</div>
+                                <div class="summary-chip" id="summary-rows-note"></div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Columns</div>
+                                <div class="summary-value" id="summary-cols">–</div>
+                                <div class="summary-chip" id="summary-cols-note"></div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Missing cells</div>
+                                <div class="summary-value" id="summary-missing">–</div>
+                                <div class="summary-chip" id="summary-missing-note"></div>
+                            </div>
+                            <div class="summary-box">
+                                <div class="summary-label">Column types</div>
+                                <div class="summary-value" id="summary-types">–</div>
+                                <div class="summary-chip" id="summary-types-note"></div>
+                            </div>
+                        </div>
+
+                        <div class="section-sub-label">Column-level profile</div>
+                        <div class="table-wrap" id="column-table-wrap"></div>
+                        <div class="preview-note" id="preview-note"></div>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: PREVIEW -->
+                <section class="section" id="section-preview">
+                    <div class="section-label-inline">
+                        <span class="step-number">3</span>
+                        <span>Data preview</span>
+                    </div>
+                    <div class="card" id="preview-card" style="display: none;">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Sanity-check the first rows</h2>
+                                <p class="card-subtitle">
+                                    Make sure you uploaded the right file and that the columns roughly match what
+                                    you expected.
+                                </p>
+                            </div>
+                            <div class="card-tag">Head preview</div>
+                        </div>
+                        <div class="table-wrap" id="preview-table-wrap"></div>
+                        <div class="preview-note">
+                            Only the first 8 rows are shown to keep things snappy. Full data stays in memory.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4: MENTOR -->
+                <section class="section" id="section-mentor">
+                    <div class="section-label-inline">
+                        <span class="step-number">4</span>
+                        <span>Mentor suggestions</span>
+                    </div>
+                    <div class="card" id="mentor-card" style="display: none;">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">What your “data mentor” would do next</h2>
+                                <p class="card-subtitle">
+                                    Suggestions are based on row/column counts, missingness, and column types – like
+                                    a senior analyst narrating their thought process.
+                                </p>
+                            </div>
+                            <div class="card-tag">Guided next steps</div>
+                        </div>
+
+                        <div class="mentor-note">
+                            <div class="mentor-note-title">
+                                <div class="mentor-avatar">AI</div>
+                                <span>Here’s how I’d approach this dataset step by step:</span>
+                            </div>
+                            <ul class="list" id="mentor-list"></ul>
+                        </div>
+
+                        <div class="section-sub-label">Detected issues & focus areas</div>
+                        <div id="issues-container"></div>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: CODE -->
+                <section class="section" id="section-code">
+                    <div class="section-label-inline">
+                        <span class="step-number">5</span>
+                        <span>Copy-pasteable pandas flow</span>
+                    </div>
+                    <div class="card" id="code-card" style="display: none;">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Learn-by-doing cleaning template</h2>
+                                <p class="card-subtitle">
+                                    A starter pandas script tailored to this dataset’s structure and issues. Use it
+                                    as a baseline and then customize.
+                                </p>
+                            </div>
+                            <div class="card-tag">Python · pandas</div>
+                        </div>
+
+                        <div class="code-tabs">
+                            <button class="code-tab-btn active" data-tab="python">🐍 Python / pandas</button>
+                            <button class="code-tab-btn" data-tab="notes">🧠 Plain-English explanation</button>
+                        </div>
+
+                        <div class="code-block" id="code-block"></div>
+                        <div class="code-hint" id="code-hint"></div>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="main-footer">
+                <span>All processing happens locally in your browser · No backend or cloud involved.</span>
+                <span>
+                    DataMentor AI · Prototype for students & early-career analysts who need “What should I do
+                    next?” guidance.
+                </span>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // NAV SCROLL
+            document.querySelectorAll(".nav-btn").forEach((btn) => {
+                const target = btn.getAttribute("data-target");
+                if (!target) return;
+                btn.addEventListener("click", () => {
+                    const el = document.querySelector(target);
+                    if (el) {
+                        el.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }
+                });
+            });
+
+            // DOM refs
+            const fileInput = document.getElementById("file-input");
+            const useSampleBtn = document.getElementById("use-sample-btn");
+
+            const fileMeta = document.getElementById("file-meta");
+            const fileNameLabel = document.getElementById("file-name-label");
+            const fileSizeLabel = document.getElementById("file-size-label");
+            const loadTimeLabel = document.getElementById("load-time-label");
+
+            const summaryCard = document.getElementById("summary-card");
+            const previewCard = document.getElementById("preview-card");
+            const mentorCard = document.getElementById("mentor-card");
+            const codeCard = document.getElementById("code-card");
+
+            const summaryRows = document.getElementById("summary-rows");
+            const summaryCols = document.getElementById("summary-cols");
+            const summaryMissing = document.getElementById("summary-missing");
+            const summaryTypes = document.getElementById("summary-types");
+            const summaryRowsNote = document.getElementById("summary-rows-note");
+            const summaryColsNote = document.getElementById("summary-cols-note");
+            const summaryMissingNote = document.getElementById("summary-missing-note");
+            const summaryTypesNote = document.getElementById("summary-types-note");
+
+            const columnTableWrap = document.getElementById("column-table-wrap");
+            const previewTableWrap = document.getElementById("preview-table-wrap");
+            const previewNote = document.getElementById("preview-note");
+
+            const mentorList = document.getElementById("mentor-list");
+            const issuesContainer = document.getElementById("issues-container");
+
+            const codeBlock = document.getElementById("code-block");
+            const codeHint = document.getElementById("code-hint");
+            const codeTabButtons = document.querySelectorAll(".code-tab-btn");
+
+            let datasetState = null;
+
+            // EVENTS
+            fileInput.addEventListener("change", (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                handleFileUpload(file);
+            });
+
+            useSampleBtn.addEventListener("click", () => {
+                const sample = getSampleCSV();
+                const t0 = performance.now();
+                const parsed = parseCSV(sample);
+                const t1 = performance.now();
+                updateFileMeta("sample_students.csv", sample.length, t1 - t0, true);
+                processParsedData(parsed.headers, parsed.rows);
+                document.querySelector("#section-overview").scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                });
+            });
+
+            codeTabButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const tab = btn.getAttribute("data-tab");
+                    setActiveCodeTab(tab);
+                });
+            });
+
+            // FILE + PARSE
+            function handleFileUpload(file) {
+                const t0 = performance.now();
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const text = e.target.result;
+                    const t1 = performance.now();
+                    try {
+                        const parsed = parseCSV(text);
+                        updateFileMeta(file.name, file.size, t1 - t0, false);
+                        processParsedData(parsed.headers, parsed.rows);
+                        document.querySelector("#section-overview").scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                        });
+                    } catch (err) {
+                        console.error(err);
+                        alert(
+                            "This prototype only supports simple CSV files (comma-separated, no commas inside cells)."
+                        );
+                    }
+                };
+                reader.onerror = function () {
+                    alert("Could not read file. Please try again.");
+                };
+                reader.readAsText(file);
+            }
+
+            function updateFileMeta(name, sizeBytes, ms, isSample) {
+                fileMeta.style.display = "flex";
+                fileNameLabel.textContent = (isSample ? "Sample · " : "") + name;
+                fileSizeLabel.textContent = isSample
+                    ? "Small in-memory sample"
+                    : formatBytes(sizeBytes);
+                loadTimeLabel.textContent = "Parsed in " + ms.toFixed(1) + " ms";
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes && bytes !== 0) return "Unknown size";
+                const units = ["B", "KB", "MB", "GB"];
+                let i = 0;
+                let val = bytes;
+                while (val >= 1024 && i < units.length - 1) {
+                    val /= 1024;
+                    i++;
+                }
+                return val.toFixed(1) + " " + units[i];
+            }
+
+            function parseCSV(text) {
+                const lines = text
+                    .split(/\r?\n/)
+                    .map((l) => l.trimEnd())
+                    .filter((l) => l.length > 0);
+                if (lines.length === 0) throw new Error("Empty CSV");
+
+                const headers = lines[0].split(",").map((h) => h.trim());
+                const rows = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const parts = lines[i].split(",");
+                    const row = [];
+                    for (let j = 0; j < headers.length; j++) {
+                        row.push(parts[j] !== undefined ? parts[j] : "");
+                    }
+                    rows.push(row);
+                }
+                return { headers, rows };
+            }
+
+            // PROFILE
+            function processParsedData(headers, rows) {
+                if (!headers || !rows) return;
+                const profile = profileDataset(headers, rows);
+                datasetState = { headers, rows, profile };
+
+                renderSummary(profile);
+                renderColumnTable(profile);
+                renderPreview(headers, rows);
+                renderMentor(profile);
+                renderCode(profile, headers);
+
+                summaryCard.style.display = "block";
+                previewCard.style.display = "block";
+                mentorCard.style.display = "block";
+                codeCard.style.display = "block";
+            }
+
+            function profileDataset(headers, rows) {
+                const rowCount = rows.length;
+                const colCount = headers.length;
+
+                const columns = [];
+                let totalCells = rowCount * colCount;
+                let totalMissing = 0;
+                let numericCount = 0;
+                let categoricalCount = 0;
+                let dateCount = 0;
+                let textCount = 0;
+
+                for (let colIdx = 0; colIdx < colCount; colIdx++) {
+                    const name = headers[colIdx];
+                    const rawValues = rows.map((r) => (r[colIdx] !== undefined ? String(r[colIdx]) : ""));
+                    const values = rawValues.map((v) => v.trim());
+                    const nonEmpty = [];
+                    let missing = 0;
+                    values.forEach((v) => {
+                        if (!v) missing++;
+                        else nonEmpty.push(v);
+                    });
+
+                    const missingPct = rowCount === 0 ? 0 : missing / rowCount;
+                    totalMissing += missing;
+
+                    // Type inference
+                    let numericVotes = 0;
+                    let dateVotes = 0;
+                    let numericValues = [];
+                    const sampleValues = nonEmpty.slice(0, 200);
+
+                    for (const vRaw of sampleValues) {
+                        const v = vRaw.replace(/,/g, "");
+                        const num = Number(v);
+                        const looksNumeric = v !== "" && !isNaN(num);
+                        const looksDate = !looksNumeric && !isNaN(Date.parse(vRaw));
+
+                        if (looksNumeric) {
+                            numericVotes++;
+                            numericValues.push(num);
+                        } else if (looksDate) {
+                            dateVotes++;
+                        }
+                    }
+
+                    let inferredType = "text";
+                    if (numericVotes >= 0.6 * sampleValues.length && numericVotes > 0) {
+                        inferredType = "numeric";
+                    } else if (dateVotes >= 0.5 * sampleValues.length && dateVotes > 0) {
+                        inferredType = "date";
+                    } else {
+                        const uniq = new Set(nonEmpty);
+                        const uniqCount = uniq.size;
+                        const uniqRatio = sampleValues.length > 0 ? uniqCount / sampleValues.length : 0;
+                        inferredType = uniqRatio <= 0.5 ? "categorical" : "text";
+                    }
+
+                    if (inferredType === "numeric") numericCount++;
+                    else if (inferredType === "categorical") categoricalCount++;
+                    else if (inferredType === "date") dateCount++;
+                    else textCount++;
+
+                    let stats = {};
+                    let outlierCount = 0;
+
+                    if (inferredType === "numeric" && numericValues.length > 0) {
+                        const n = numericValues.length;
+                        let min = numericValues[0];
+                        let max = numericValues[0];
+                        let sum = 0;
+                        for (const num of numericValues) {
+                            if (num < min) min = num;
+                            if (num > max) max = num;
+                            sum += num;
+                        }
+                        const mean = sum / n;
+                        let sqDiff = 0;
+                        for (const num of numericValues) {
+                            const diff = num - mean;
+                            sqDiff += diff * diff;
+                        }
+                        const variance = n > 1 ? sqDiff / (n - 1) : 0;
+                        const std = Math.sqrt(variance);
+                        const upper = mean + 3 * std;
+                        const lower = mean - 3 * std;
+                        outlierCount = numericValues.filter((x) => x > upper || x < lower).length;
+
+                        stats = { count: n, min, max, mean, std, outlierCount };
+                    } else if (inferredType === "categorical" || inferredType === "text") {
+                        const freq = {};
+                        for (const v of nonEmpty) {
+                            freq[v] = (freq[v] || 0) + 1;
+                        }
+                        const entries = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+                        const top = entries[0] || null;
+                        stats = {
+                            uniqueCount: Object.keys(freq).length,
+                            topValue: top ? top[0] : null,
+                            topCount: top ? top[1] : null,
+                        };
+                    } else if (inferredType === "date") {
+                        stats = { note: "Date column – parse to datetime in pandas." };
+                    }
+
+                    const qualityFlags = [];
+
+                    if (missingPct >= 0.3) {
+                        qualityFlags.push({
+                            level: "bad",
+                            label: "High missingness",
+                            detail:
+                                "More than 30% of values are missing. Decide if you should drop this column or carefully impute.",
+                        });
+                    } else if (missingPct > 0.1) {
+                        qualityFlags.push({
+                            level: "warn",
+                            label: "Some missing values",
+                            detail: "More than 10% missing. Plan an imputation strategy.",
+                        });
+                    }
+
+                    if (inferredType === "numeric" && stats.outlierCount > 0) {
+                        qualityFlags.push({
+                            level: "warn",
+                            label: "Potential outliers",
+                            detail:
+                                stats.outlierCount +
+                                " values fall outside ~3 standard deviations from the mean. Investigate if they are real or noisy.",
+                        });
+                    }
+
+                    if ((inferredType === "categorical" || inferredType === "text") && stats.uniqueCount) {
+                        const uniqRatio = rowCount > 0 ? stats.uniqueCount / rowCount : 0;
+                        if (uniqRatio > 0.9 && rowCount > 20) {
+                            qualityFlags.push({
+                                level: "warn",
+                                label: "High cardinality",
+                                detail:
+                                    "Almost every row is unique. Might not be useful as a categorical feature; consider dropping or encoding differently.",
+                            });
+                        } else if (uniqRatio < 0.02 && rowCount > 50) {
+                            qualityFlags.push({
+                                level: "good",
+                                label: "Nice categorical variable",
+                                detail:
+                                    "Few unique categories relative to rows – good candidate for one-hot encoding or grouping.",
+                            });
+                        }
+                    }
+
+                    columns.push({
+                        index: colIdx,
+                        name,
+                        missing,
+                        missingPct,
+                        nonEmptyCount: nonEmpty.length,
+                        type: inferredType,
+                        stats,
+                        qualityFlags,
+                    });
+                }
+
+                const missingPctTotal = totalCells === 0 ? 0 : totalMissing / totalCells;
+
+                return {
+                    rowCount,
+                    colCount,
+                    totalMissing,
+                    missingPctTotal,
+                    numericCount,
+                    categoricalCount,
+                    dateCount,
+                    textCount,
+                    columns,
+                };
+            }
+
+            // RENDER SUMMARY
+            function renderSummary(profile) {
+                const {
+                    rowCount,
+                    colCount,
+                    totalMissing,
+                    missingPctTotal,
+                    numericCount,
+                    categoricalCount,
+                    dateCount,
+                    textCount,
+                } = profile;
+
+                summaryRows.textContent = rowCount.toLocaleString();
+                summaryCols.textContent = colCount.toLocaleString();
+                summaryMissing.textContent =
+                    totalMissing === 0
+                        ? "0"
+                        : totalMissing.toLocaleString() + " (" + (missingPctTotal * 100).toFixed(1) + "%)";
+                summaryTypes.textContent =
+                    numericCount +
+                    " numeric · " +
+                    categoricalCount +
+                    " categorical" +
+                    (dateCount ? " · " + dateCount + " date" : "") +
+                    (textCount ? " · " + textCount + " text" : "");
+
+                if (rowCount <= 1000) {
+                    summaryRowsNote.textContent = "Lightweight dataset – ideal for quick experimentation.";
+                } else if (rowCount <= 100000) {
+                    summaryRowsNote.textContent =
+                        "Medium-sized – consider sampling for heavy visualizations or complex models.";
+                } else {
+                    summaryRowsNote.textContent =
+                        "Large dataset – start with sampling and lean summaries before deep dives.";
+                }
+
+                if (colCount <= 10) {
+                    summaryColsNote.textContent =
+                        "Narrow schema – easy to reason through column by column.";
+                } else if (colCount <= 40) {
+                    summaryColsNote.textContent =
+                        "Moderately wide – track which columns are actually helpful for your question.";
+                } else {
+                    summaryColsNote.textContent =
+                        "Very wide – you’ll likely need feature selection or domain knowledge to focus.";
+                }
+
+                if (missingPctTotal === 0) {
+                    summaryMissingNote.textContent = "No missing values detected – rare but nice.";
+                } else if (missingPctTotal < 0.05) {
+                    summaryMissingNote.textContent =
+                        "Low overall missingness – simple imputation per column is usually enough.";
+                } else if (missingPctTotal < 0.2) {
+                    summaryMissingNote.textContent =
+                        "Noticeable missingness – decide a clear strategy per feature (drop vs. impute).";
+                } else {
+                    summaryMissingNote.textContent =
+                        "Heavy missingness – think carefully about which features are truly worth saving.";
+                }
+
+                if (numericCount + categoricalCount + dateCount + textCount === 0) {
+                    summaryTypesNote.textContent =
+                        "No columns detected. Double-check that the CSV has a header row.";
+                } else {
+                    summaryTypesNote.textContent =
+                        "Numeric columns drive modeling; categoricals help with grouping; dates unlock time-based patterns.";
+                }
+            }
+
+            // COLUMN TABLE
+            function renderColumnTable(profile) {
+                const { columns } = profile;
+                if (!columns || columns.length === 0) {
+                    columnTableWrap.innerHTML =
+                        '<div class="empty-state">No columns detected in this file.</div>';
+                    return;
+                }
+
+                let html = "<table>";
+                html += `
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Column</th>
+              <th>Type</th>
+              <th>Missing</th>
+              <th>Key stats</th>
+              <th>Flags</th>
+            </tr>
+          </thead>
+          <tbody>
+        `;
+
+                for (const col of columns) {
+                    const missingPct = (col.missingPct * 100).toFixed(1) + "%";
+                    let missingCell = missingPct;
+                    if (col.missingPct >= 0.3) {
+                        missingCell = '<span class="highlight-badge">⚠ ' + missingPct + "</span>";
+                    } else if (col.missingPct > 0.1) {
+                        missingCell = '<span class="highlight-badge warn">⚠ ' + missingPct + "</span>";
+                    }
+
+                    let typeBadgeClass = "";
+                    if (col.type === "numeric") typeBadgeClass = "type-num";
+                    else if (col.type === "categorical") typeBadgeClass = "type-cat";
+                    else if (col.type === "date") typeBadgeClass = "type-date";
+                    else typeBadgeClass = "type-text";
+
+                    let typeLabel = col.type.charAt(0).toUpperCase() + col.type.slice(1);
+                    let keyStats = "";
+
+                    if (col.type === "numeric") {
+                        const s = col.stats;
+                        keyStats =
+                            "min=" +
+                            s.min.toFixed(2) +
+                            ", max=" +
+                            s.max.toFixed(2) +
+                            ", mean=" +
+                            s.mean.toFixed(2) +
+                            (s.outlierCount ? " · outliers≈" + s.outlierCount : "");
+                    } else if (col.type === "categorical" || col.type === "text") {
+                        const s = col.stats;
+                        keyStats =
+                            "unique=" +
+                            s.uniqueCount +
+                            (s.topValue
+                                ? ', top="' + escapeHtml(String(s.topValue)).slice(0, 24) + '"'
+                                : "");
+                    } else if (col.type === "date") {
+                        keyStats = "Date-like column – parse to datetime.";
+                    }
+
+                    let flagsCell = "";
+                    if (!col.qualityFlags || col.qualityFlags.length === 0) {
+                        flagsCell = '<span class="pill-mini">No major issues</span>';
+                    } else {
+                        flagsCell = col.qualityFlags
+                            .map((flag) => {
+                                const cls =
+                                    flag.level === "good"
+                                        ? "good"
+                                        : flag.level === "warn"
+                                            ? "warn"
+                                            : "";
+                                return (
+                                    '<span class="pill-mini ' +
+                                    (cls ? "type-" + cls : "") +
+                                    '">' +
+                                    escapeHtml(flag.label) +
+                                    "</span>"
+                                );
+                            })
+                            .join(" ");
+                    }
+
+                    html += `
+            <tr>
+              <td>${col.index + 1}</td>
+              <td>${escapeHtml(col.name)}</td>
+              <td>
+                <span class="pill-mini ${typeBadgeClass}">
+                  ${typeLabel}
+                </span>
+              </td>
+              <td>${missingCell}</td>
+              <td>${keyStats}</td>
+              <td>${flagsCell}</td>
+            </tr>
+          `;
+                }
+
+                html += "</tbody></table>";
+                columnTableWrap.innerHTML = html;
+
+                previewNote.textContent =
+                    "Use this like a mini profile report: types, missingness, and potential problems feature by feature.";
+            }
+
+            // PREVIEW
+            function renderPreview(headers, rows) {
+                const maxRows = 8;
+                const previewRows = rows.slice(0, maxRows);
+
+                if (!headers || headers.length === 0) {
+                    previewTableWrap.innerHTML =
+                        '<div class="empty-state">No data available to preview.</div>';
+                    return;
+                }
+
+                let html = "<table>";
+                html += "<thead><tr>";
+                for (const h of headers) {
+                    html += "<th>" + escapeHtml(h) + "</th>";
+                }
+                html += "</tr></thead><tbody>";
+
+                if (previewRows.length === 0) {
+                    html +=
+                        '<tr><td colspan="' +
+                        headers.length +
+                        '">No rows found in this dataset.</td></tr>';
+                } else {
+                    for (const row of previewRows) {
+                        html += "<tr>";
+                        for (let i = 0; i < headers.length; i++) {
+                            const val = row[i] !== undefined ? row[i] : "";
+                            html += "<td>" + escapeHtml(String(val)).slice(0, 40) + "</td>";
+                        }
+                        html += "</tr>";
+                    }
+                }
+
+                html += "</tbody></table>";
+                previewTableWrap.innerHTML = html;
+            }
+
+            // MENTOR
+            function renderMentor(profile) {
+                const { rowCount, missingPctTotal, columns } = profile;
+
+                const suggestions = [];
+
+                if (rowCount <= 1000) {
+                    suggestions.push(
+                        "Because this dataset is relatively small, you can comfortably run full-data EDA (pairplots, full correlations) without worrying much about performance."
+                    );
+                } else if (rowCount <= 100000) {
+                    suggestions.push(
+                        "For a dataset of this size, start with a random sample (e.g., 5–10k rows) for heavy visualizations, then confirm patterns on the full data."
+                    );
+                } else {
+                    suggestions.push(
+                        "This is a large dataset – begin with sampling (e.g., 50k rows) and simple summaries before attempting more complex models."
+                    );
+                }
+
+                const heavyMissingCols = columns.filter((c) => c.missingPct >= 0.3);
+                const someMissingCols = columns.filter(
+                    (c) => c.missingPct > 0.1 && c.missingPct < 0.3
+                );
+
+                if (missingPctTotal === 0) {
+                    suggestions.push(
+                        "No missing values overall – that’s unusual in real-world data, so you can focus on distributions, outliers, and feature engineering."
+                    );
+                } else {
+                    if (heavyMissingCols.length > 0) {
+                        suggestions.push(
+                            "You have " +
+                            heavyMissingCols.length +
+                            " column(s) with heavy missingness (≥ 30% NA). Decide early if they’re worth saving or simpler to drop."
+                        );
+                    }
+                    if (someMissingCols.length > 0) {
+                        suggestions.push(
+                            "Several columns have moderate missingness (10–30%). A strong baseline is median/mean for numeric features and mode/“Unknown” for categoricals."
+                        );
+                    }
+                }
+
+                const numericCols = columns.filter((c) => c.type === "numeric");
+                const categoricalCols = columns.filter((c) => c.type === "categorical");
+                const dateCols = columns.filter((c) => c.type === "date");
+
+                if (numericCols.length > 0) {
+                    suggestions.push(
+                        "Pick 3–5 important numeric columns (like targets or key drivers) and inspect their distributions (histograms, boxplots) to understand skewness and outliers."
+                    );
+                }
+
+                if (categoricalCols.length > 0) {
+                    suggestions.push(
+                        "For categorical columns, start with value counts and group-by summaries. Watch out for categories that almost never appear or dominate the dataset."
+                    );
+                }
+
+                if (dateCols.length > 0) {
+                    suggestions.push(
+                        "You have date-like fields – engineer features like year, month, day-of-week, or ‘days since first event’ to capture time patterns."
+                    );
+                }
+
+                suggestions.push(
+                    "Overall plan: (1) handle missingness, (2) treat or cap extreme outliers, (3) encode categoricals, and (4) build at least one simple baseline model or key summary table."
+                );
+
+                mentorList.innerHTML = suggestions
+                    .map((s) => "<li>" + escapeHtml(s) + "</li>")
+                    .join("");
+
+                // Issues
+                issuesContainer.innerHTML = "";
+                const issueGroups = [];
+
+                if (heavyMissingCols.length > 0) {
+                    issueGroups.push({
+                        label: "Columns with heavy missingness (≥ 30% NA)",
+                        level: "bad",
+                        cols: heavyMissingCols,
+                    });
+                }
+
+                if (someMissingCols.length > 0) {
+                    issueGroups.push({
+                        label: "Columns with moderate missingness (10–30% NA)",
+                        level: "warn",
+                        cols: someMissingCols,
+                    });
+                }
+
+                const numericOutliers = columns.filter(
+                    (c) => c.type === "numeric" && c.stats.outlierCount > 0
+                );
+                if (numericOutliers.length > 0) {
+                    issueGroups.push({
+                        label: "Numeric columns with potential outliers",
+                        level: "warn",
+                        cols: numericOutliers,
+                    });
+                }
+
+                const highCardCategoricals = columns.filter((c) => {
+                    if (c.type !== "categorical" && c.type !== "text") return false;
+                    const s = c.stats;
+                    if (!s.uniqueCount || profile.rowCount === 0) return false;
+                    const ratio = Math.min(s.uniqueCount, profile.rowCount) / profile.rowCount;
+                    return ratio > 0.9 && profile.rowCount > 20;
+                });
+
+                if (highCardCategoricals.length > 0) {
+                    issueGroups.push({
+                        label: "High-cardinality categorical / text columns",
+                        level: "warn",
+                        cols: highCardCategoricals,
+                    });
+                }
+
+                if (issueGroups.length === 0) {
+                    issuesContainer.innerHTML =
+                        '<div class="empty-state">No major red flags detected. Still, always sanity-check with domain knowledge.</div>';
+                    return;
+                }
+
+                for (const group of issueGroups) {
+                    const wrapper = document.createElement("div");
+                    wrapper.style.marginTop = "6px";
+                    const badgeClass =
+                        group.level === "bad" ? "" : group.level === "warn" ? "warn" : "good";
+
+                    wrapper.innerHTML = `
+            <div class="highlight-badge ${badgeClass}">
+              <span>${group.level === "bad" ? "🚨" : "⚠️"}</span>
+              <span>${escapeHtml(group.label)}</span>
+            </div>
+            <ul class="list">
+              ${group.cols
+                            .slice(0, 6)
+                            .map((c) => "<li>" + escapeHtml(c.name) + "</li>")
+                            .join("")}
+              ${group.cols.length > 6
+                            ? "<li>… plus " +
+                            (group.cols.length - 6) +
+                            " more column(s) with a similar pattern.</li>"
+                            : ""
+                        }
+            </ul>
+          `;
+                    issuesContainer.appendChild(wrapper);
+                }
+            }
+
+            // CODE
+            function renderCode(profile, headers) {
+                const numericCols = profile.columns
+                    .filter((c) => c.type === "numeric")
+                    .map((c) => c.name);
+                const categoricalCols = profile.columns
+                    .filter((c) => c.type === "categorical")
+                    .map((c) => c.name);
+                const heavyMissingCols = profile.columns
+                    .filter((c) => c.missingPct >= 0.3)
+                    .map((c) => c.name);
+                const someMissingCols = profile.columns
+                    .filter((c) => c.missingPct > 0 && c.missingPct < 0.3)
+                    .map((c) => c.name);
+
+                const numericListStr = numericCols.length ? JSON.stringify(numericCols) : "[]";
+                const catListStr = categoricalCols.length ? JSON.stringify(categoricalCols) : "[]";
+                const heavyMissingListStr = heavyMissingCols.length
+                    ? JSON.stringify(heavyMissingCols)
+                    : "[]";
+                const someMissingListStr = someMissingCols.length
+                    ? JSON.stringify(someMissingCols)
+                    : "[]";
+
+                const pythonCode = [
+                    "# 1. Load the dataset",
+                    "import pandas as pd",
+                    "",
+                    "df = pd.read_csv('your_file.csv')  # replace with your own path",
+                    "",
+                    "# 2. Quick structure check (similar to this prototype)",
+                    "print(df.shape)        # rows, columns",
+                    "print(df.info())       # dtypes + non-null counts",
+                    "",
+                    "# 3. Basic summary stats",
+                    "print(df.describe(include='all', datetime_is_numeric=True))",
+                    "",
+                    "# 4. Column groups inferred by DataMentor AI",
+                    "numeric_cols = " + numericListStr,
+                    "categorical_cols = " + catListStr,
+                    "heavy_missing_cols = " + heavyMissingListStr,
+                    "some_missing_cols = " + someMissingListStr,
+                    "",
+                    "# 5. Handle heavy-missing columns",
+                    "print('Heavy missing columns (>=30% NA):', heavy_missing_cols)",
+                    "df = df.drop(columns=heavy_missing_cols, errors='ignore')  # or handle case-by-case",
+                    "",
+                    "# 6. Simple missing-value strategy for the rest",
+                    "from sklearn.impute import SimpleImputer",
+                    "",
+                    "num_imputer = SimpleImputer(strategy='median')",
+                    "cat_imputer = SimpleImputer(strategy='most_frequent')",
+                    "",
+                    "if numeric_cols:",
+                    "    df[numeric_cols] = num_imputer.fit_transform(df[numeric_cols])",
+                    "if categorical_cols:",
+                    "    df[categorical_cols] = cat_imputer.fit_transform(df[categorical_cols])",
+                    "",
+                    "# 7. One-hot encode categorical variables (if any)",
+                    "df_encoded = pd.get_dummies(df, columns=categorical_cols, drop_first=True)",
+                    "",
+                    "# 8. Quick sanity check after cleaning",
+                    "print(df_encoded.isna().mean().sort_values(ascending=False).head())",
+                    "",
+                    "# 9. Optional: save a cleaned version",
+                    "df_encoded.to_csv('your_file_cleaned.csv', index=False)",
+                ].join("\n");
+
+                const notesText = [
+                    "• Lines 1–4: Load your CSV into pandas. This is where you swap in your actual file path.",
+                    "• Lines 7–8: Inspect the shape and `info()` to confirm row/column counts and missing values – just like the summary card in this app.",
+                    "• Lines 11–13: Use `describe()` to get a high-level sense of numeric and categorical distributions.",
+                    "• Lines 16–19: Recreate what DataMentor AI inferred: numeric columns, categorical columns, and which ones have heavy or moderate missingness.",
+                    "• Lines 22–23: Treat very high-missing columns first. Often it’s easier to drop them or handle them with domain-specific rules.",
+                    "• Lines 26–33: Apply simple imputation strategies – median for numeric features and most-frequent (mode) for categorical features.",
+                    "• Lines 36–37: One-hot encode categorical columns so they work with most ML models.",
+                    "• Lines 40–41: Double-check that missing values are under control after your cleaning steps.",
+                    "• Lines 44–45: Save a cleaned version that you can reuse for modeling, dashboards, or further analysis.",
+                ].join("\n");
+
+                codeBlock.innerHTML = "<pre>" + escapeHtml(pythonCode) + "</pre>";
+                codeHint.textContent =
+                    "This pandas template is customized to the current dataset’s column groups and missingness profile.";
+                codeBlock.dataset.notes = notesText;
+            }
+
+            function setActiveCodeTab(tab) {
+                codeTabButtons.forEach((btn) => {
+                    btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+                });
+                if (!datasetState) return;
+
+                if (tab === "python") {
+                    renderCode(datasetState.profile, datasetState.headers);
+                } else {
+                    const notesText = codeBlock.dataset.notes || "";
+                    codeBlock.innerHTML = "<pre>" + escapeHtml(notesText) + "</pre>";
+                    codeHint.textContent =
+                        "These notes explain the pandas script in simple language you can reuse in reports or interviews.";
+                }
+            }
+
+            // MISC
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function getSampleCSV() {
+                return [
+                    "student_id,age,semester_gpa,absences,major,scholarship,attendance_rate,grad_year",
+                    "S001,23,3.4,2,Data Science,Yes,0.93,2025",
+                    "S002,22,3.8,0,Analytics,No,0.98,2025",
+                    "S003,24,,5,Finance,No,0.80,2024",
+                    "S004,21,2.9,8,Data Science,No,0.70,2026",
+                    "S005,22,3.1,3,Computer Science,Yes,0.88,2025",
+                    "S006,23,,10,Analytics,No,0.60,2024",
+                    "S007,27,3.9,1,Data Science,Yes,0.99,2025",
+                    "S008,26,2.4,12,Finance,No,0.55,2023",
+                    "S009,25,3.2,4,Computer Science,No,0.85,2025",
+                    "S010,24,3.7,0,Analytics,Yes,0.97,2024",
+                ].join("\n");
+            }
+
+            // INITIAL STATE
+            summaryCard.style.display = "none";
+            previewCard.style.display = "none";
+            mentorCard.style.display = "none";
+            codeCard.style.display = "none";
+            fileMeta.style.display = "none";
+        })();
+    </script>
+</body>
+
+</html>
